@@ -1,0 +1,66 @@
+# narrow-fit
+
+A [Claude Code](https://code.claude.com) mod for narrow terminals, such as a phone. Wide screens do not change.
+
+On a fullscreen terminal with fewer than 100 columns:
+
+| Before                                                        | With narrow-fit                                         |
+| ------------------------------------------------------------- | ------------------------------------------------------- |
+| With `verbose` on, each command and tool prints all it has    | One line, such as `Ran 2 shell commands · 1 failed`     |
+| A failed command is somewhere in that output                  | Its first error line and last three, under that line    |
+| A wide markdown table is cut at the right edge, columns lost  | The table as `header: value` lines, one block for a row |
+
+In one test transcript at 45 columns, three turns took 277, 152 and 201 screen lines before and 81, 45 and 55 with the fold.
+
+## Requirements
+
+- Claude Code 2.1.358 or later.
+- The fullscreen renderer: run `/tui fullscreen`. On the main screen the mod does nothing, because ctrl+o could not unfold there.
+
+## Install
+
+In a Claude Code session:
+
+```text
+/plugin install narrow-fit --marketplace alexei-led/narrow-fit
+```
+
+From a shell:
+
+```sh
+claude plugin install narrow-fit --marketplace alexei-led/narrow-fit
+```
+
+## See everything
+
+Press ctrl+o: the detailed transcript shows each call and all its output. A wider window also brings the normal view back.
+
+To turn the mod off, use `/plugin` and disable `narrow-fit`.
+
+## What it does not change
+
+- Diffs from Edit and the content of Write.
+- Permission prompts and questions.
+- Lines about hooks and the token count that `verbose` adds. A mod cannot remove them.
+- The stored conversation: what Claude reads and what `/copy` gives.
+
+## Limits
+
+- Without `verbose`, Claude Code folds tool calls itself. Then only the table part has an effect.
+- A table stays a table while Claude Code can wrap it: each cell in four lines or fewer. The mod copies that rule from Claude Code 2.1.358. If a later version changes it, a table can be listed although it would fit, or be cut as before.
+- Tables inside quotes, lists indented by four or more spaces, and code blocks stay as they are.
+- If the mod fails, Claude Code draws the row in its normal way.
+
+## Development
+
+```sh
+claude plugin validate .   # manifest, hooks module and types
+claude plugin test .       # behaviour tests
+claude --plugin-dir .      # try the checkout in one session
+```
+
+To release: set the version in `.claude-plugin/plugin.json`, give the `Unreleased` section of the changelog that version, merge, then push the tag `vX.Y.Z`. The release workflow runs the checks, publishes the GitHub release and moves the `stable` branch, which the marketplace installs from.
+
+## License
+
+[MIT](LICENSE)

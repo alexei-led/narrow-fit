@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The oldest version that the README supports.
+      CLAUDE_CODE_VERSION: 2.1.358
+      DISABLE_AUTOUPDATER: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+      - run: claude plugin validate .claude-plugin/plugin.json
+      - run: claude plugin validate .claude-plugin/marketplace.json
+      - run: claude plugin test .

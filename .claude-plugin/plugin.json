@@ -2,12 +2,20 @@
   "name": "narrow-fit",
   "displayName": "narrow-fit",
   "version": "0.1.0",
-  "description": "Readable Claude Code on a phone: folds tool output on narrow terminals",
+  "description": "Readable Claude Code on a phone: folds tool output and draws wide tables as lists on narrow terminals",
   "author": {
     "name": "Alexei Ledenev",
     "url": "https://github.com/alexei-led"
   },
+  "homepage": "https://github.com/alexei-led/narrow-fit#readme",
+  "repository": "https://github.com/alexei-led/narrow-fit",
   "license": "MIT",
+  "keywords": [
+    "mods",
+    "mobile",
+    "terminal",
+    "narrow"
+  ],
   "engines": {
     "claude-code": ">=2.1.358"
   }

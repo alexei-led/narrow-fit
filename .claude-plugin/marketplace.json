@@ -1,0 +1,20 @@
+{
+  "name": "alexei-led-narrow-fit",
+  "owner": {
+    "name": "Alexei Ledenev",
+    "url": "https://github.com/alexei-led"
+  },
+  "description": "Readable Claude Code on a phone: folds tool output and draws wide tables as lists on narrow terminals",
+  "plugins": [
+    {
+      "name": "narrow-fit",
+      "source": {
+        "source": "github",
+        "repo": "alexei-led/narrow-fit",
+        "ref": "stable"
+      },
+      "description": "Readable Claude Code on a phone: folds tool output and draws wide tables as lists on narrow terminals",
+      "category": "productivity"
+    }
+  ]
+}
