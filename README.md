@@ -10,7 +10,7 @@ On a fullscreen terminal with fewer than 100 columns:
 | A failed command is somewhere in that output                 | Its first error line and last three, under that line    |
 | A wide markdown table is cut at the right edge               | The table as `header: value` lines, one block for a row |
 
-In one test transcript at 45 columns, three turns took 277, 152 and 201 screen lines before and 81, 45 and 55 with the fold.
+In three test sessions at 45 columns, the same turn took 277, 152 and 202 screen lines before and 81, 54 and 87 with the mod.
 
 ## Requirements
 
