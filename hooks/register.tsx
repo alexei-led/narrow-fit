@@ -26,7 +26,7 @@ export const register: Register = on => {
     return text === e.props.text ? next(e) : next({ ...e, props: { ...e.props, text } })
   })
 
-  on('ui.render', { component: 'CodeBlock' }, ($, e, next) => {
+  on('ui.render', { component: 'CodeBlock' }, async ($, e, next) => {
     const columns = narrowColumns(e)
     // An open block has no source yet, and one that fits is not cut.
     if (columns === undefined || !e.props.isClosed) return next(e)
@@ -34,6 +34,10 @@ export const register: Register = on => {
     const room = columns - CODE_INDENT
     const source = e.props.source.replaceAll('\t', TAB)
     if (source.split('\n').every(line => width(line) <= room)) return next(e)
+
+    const drawn = await next(e)
+    // Another mod drew this block, for example as a diagram.
+    if (next.trace.at(-1)?.tier !== 'core') return drawn
 
     const { Code } = $.ui.resolve(e)
 

@@ -45,7 +45,7 @@ To turn the mod off, use `/plugin` and disable `narrow-fit`.
 - Diffs from Edit and the content of Write.
 - Permission prompts and questions.
 - Lines about hooks and the token count that `verbose` adds. A mod cannot remove them.
-- The stored conversation: what Claude reads and what `/copy` gives. `/export` writes a cut table as a list.
+- The stored conversation: what Claude reads and what `/copy` gives. `/export` writes a cut table as a list and a long line of code as several lines.
 
 ## Limits
 
