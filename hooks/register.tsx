@@ -1,4 +1,4 @@
-import type { Register, RenderSurface, RenderViewport, ToolGroupCall } from 'claude-code'
+import type { EngineInterface, Register, RenderSurface, RenderViewport, ToolGroupCall } from 'claude-code'
 
 import { reflow } from './tables'
 
@@ -22,16 +22,25 @@ export const register: Register = on => {
     return text === e.props.text ? next(e) : next({ ...e, props: { ...e.props, text } })
   })
 
-  // Groups the user opened with the button, and groups Claude Code drew folded.
+  // Runs of tool calls that the user opened with the button.
   const opened = new Set<string>()
-  const drawnFolded = new Set<string>()
+  let isVerbose: Promise<boolean> | undefined
+
+  on('config.set', { key: 'verbose' }, async ($, e, next) => {
+    const result = await next(e)
+    isVerbose = undefined
+    $.ui.invalidate('ui.render')
+
+    return result
+  })
 
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
+    if (narrowColumns(e) === undefined || !e.props.isExpanded) return next(e)
+    // Without `verbose` a group is open only because the user clicked it.
+    isVerbose ??= readVerbose($)
+    if (!(await isVerbose)) return next(e)
+
     const id = e.requestId
-    // Without `verbose` a group starts folded, and a click opens it: then
-    // `isExpanded` is the user's choice. With `verbose` it is always true.
-    if (!e.props.isExpanded) drawnFolded.add(id)
-    if (narrowColumns(e) === undefined || drawnFolded.has(id)) return next(e)
 
     const { Box, Button, Text } = $.ui.resolve(e)
     // Claude Code does not report a click on a line that a mod folded.
@@ -87,6 +96,12 @@ export const register: Register = on => {
       </Box>
     )
   })
+}
+
+async function readVerbose($: EngineInterface): Promise<boolean> {
+  const rows = await $.config.list()
+
+  return rows.find(row => row.key === 'verbose')?.value === true
 }
 
 /**

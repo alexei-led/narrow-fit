@@ -67,7 +67,8 @@ function asList(table: string[], columns: number): string | undefined {
   return body
     .map(row =>
       labels
-        .map((label, c) => [label, row[c] ?? ''] as const)
+        // A backslash at the end of a line is a line break, so it is doubled.
+        .map((label, c) => [label, (row[c] ?? '').replace(/(?<!\\)\\$/, '\\\\')] as const)
         .filter(([label, cell]) => label !== '' || cell !== '')
         // A bare cell could start a heading or a quote.
         .map(([label, cell]) => (label ? `**${label}:** ${cell}`.trimEnd() : `• ${cell}`))
@@ -110,7 +111,7 @@ function isCut(rows: string[][], count: number, columns: number): boolean {
 function visible(cell: string): string {
   return cell
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/`([^`]*)`|\*\*|__/g, '$1')
+    .replace(/`([^`]*)`|\*\*|(?<!\w)__|__(?!\w)/g, '$1')
 }
 
 function width(text: string): number {

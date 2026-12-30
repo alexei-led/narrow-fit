@@ -13,21 +13,22 @@ const call = (over: object = {}) => ({
   ...over,
 })
 
-const group = (calls = [call()], viewport: object = PHONE, surface = 'terminal', isExpanded = true) =>
+const group = (calls = [call()], viewport: object = PHONE, surface = 'terminal') =>
   ({
     plugin: 'narrow-fit',
     component: 'ToolGroup',
     requestId: 'collapsed-1',
     surface,
     viewport,
-    props: { calls, isActive: false, isExpanded },
+    props: { calls, isActive: false, isExpanded: true },
   }) as never
 
 type Engine = Parameters<TestBody>[1]
 type Kit = Parameters<TestBody>[0]
 
 /** Stands for the engine: says whether the group reached it folded. */
-function engine(on: Engine) {
+function engine(on: Engine, verbose = { value: true }) {
+  on('config.list', () => ({ value: [{ key: 'verbose', ...verbose }] as never }))
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
     const { isExpanded } = e.props as { isExpanded?: boolean }
@@ -63,10 +64,23 @@ test('the button opens a folded group and folds it again', async ($, on) => {
 })
 
 test('a group the user opened in Claude Code itself stays open', async ($, on) => {
-  engine(on)
-  // Without `verbose`: drawn folded first, then open after a click.
-  expect(await texts($, group([call()], PHONE, 'terminal', false))).toEqual(['folded'])
+  // Without `verbose` a group is open only after a click.
+  const verbose = { value: false }
+  engine(on, verbose)
+  on('config.set', (_, e) => {
+    verbose.value = e.value === true
+    return { value: e.value }
+  })
   expect(await texts($, group())).toEqual(['open'])
+
+  await $.config.set({
+    key: 'verbose',
+    value: true,
+    previous: false,
+    provider: { plugin: 'engine', tier: 'core' },
+    origin: { kind: 'composer' },
+  })
+  expect(await texts($, group())).toEqual(['folded'])
 })
 
 test('leaves every other screen alone', async ($, on) => {

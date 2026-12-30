@@ -53,10 +53,15 @@ test('a cell without a label cannot turn into other markdown', () => {
   )
 })
 
+test('a backslash at the end of a cell stays on screen', () => {
+  expect(reflow(table(['Path', 'Use'], ['C:\\temp\\', words(80)]), 45)).toContain('**Path:** C:\\temp\\\\\n')
+})
+
 test('underscores in inline code count towards the width', () => {
   const text = table(['File', 'Test'], ['`src/__init__.py`', '`tests/unit/__init__.py`'])
 
   expect(reflow(text, 45)).toContain('**File:** `src/__init__.py`')
+  expect(reflow(table(['Tool', 'Use'], ['mcp__github__create_issue', 'documentation']), 45)).toContain('**Tool:**')
 })
 
 test('a table in a list item keeps its indentation', () => {

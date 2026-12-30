@@ -48,8 +48,7 @@ To turn the mod off, use `/plugin` and disable `narrow-fit`.
 
 ## Limits
 
-- Without `verbose`, Claude Code folds tool calls itself. Then only the table part has an effect.
-- A table stays a table while Claude Code can wrap it: each cell in four lines or fewer. The mod copies that rule from Claude Code 2.1.358. If a later version changes it, a table can be listed although it would fit, or be cut as before.
+- Without `verbose`, Claude Code folds tool calls itself. Then only the table part has an effect.- A table stays a table while Claude Code can wrap it: each cell in four lines or fewer. The mod copies that rule from Claude Code 2.1.358. If a later version changes it, a table can be listed although it would fit, or be cut as before.
 - Tables stay as they are inside quotes and code blocks, when they are indented by four or more spaces, and when their rows do not start with `|`.
 - Claude Code cuts wide tables and code blocks because its fullscreen renderer scrolls them sideways with a mouse. The mod changes the tables only. `CLAUDE_CODE_HORIZONTAL_SCROLL=0` makes Claude Code wrap both by itself, on wide screens too.
 - If the mod fails, Claude Code draws the row in its normal way.
