@@ -1,4 +1,6 @@
-import type { Register, ToolGroupCall } from 'claude-code'
+import type { Register, RenderSurface, RenderViewport, ToolGroupCall } from 'claude-code'
+
+import { reflow } from './tables'
 
 /** Screens with fewer columns than this are narrow. */
 const NARROW = 100
@@ -11,13 +13,17 @@ const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(\x07|\x1b\\)/g
 const CONTROL = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/g
 
 export const register: Register = on => {
+  on('ui.render', { component: 'AssistantMessage' }, ($, e, next) => {
+    const columns = narrowColumns(e)
+    if (columns === undefined) return next(e)
+
+    const text = reflow(e.props.text, columns)
+
+    return text === e.props.text ? next(e) : next({ ...e, props: { ...e.props, text } })
+  })
+
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
-    // Fullscreen only: there ctrl+o draws each call without a group, so what is
-    // folded here stays one key away. On the main screen ctrl+o draws this same
-    // group, and folding it would hide the output for good.
-    const { viewport } = e
-    if (e.surface !== 'terminal' || viewport?.isFullscreen !== true) return next(e)
-    if (viewport.columns >= NARROW || !e.props.isExpanded) return next(e)
+    if (narrowColumns(e) === undefined || !e.props.isExpanded) return next(e)
 
     const failed = e.props.calls.filter(call => call.isErrored || call.isInterrupted)
     // An error that cannot be shown under the folded line keeps the group open.
@@ -46,6 +52,21 @@ export const register: Register = on => {
       </Box>
     )
   })
+}
+
+/**
+ * The width of a narrow screen, or `undefined` to leave the drawing alone.
+ *
+ * Fullscreen terminal only. There ctrl+o draws each call without a group, so
+ * what is folded stays one key away; on the main screen ctrl+o draws the same
+ * group, and folding it would hide the output for good. The main screen also
+ * writes a wide table as a list by itself.
+ */
+function narrowColumns(e: { surface: RenderSurface; viewport?: RenderViewport }): number | undefined {
+  const { viewport } = e
+  if (e.surface !== 'terminal' || viewport?.isFullscreen !== true) return undefined
+
+  return viewport.columns < NARROW ? viewport.columns : undefined
 }
 
 function title(call: ToolGroupCall): string {
