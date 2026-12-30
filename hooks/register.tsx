@@ -1,9 +1,13 @@
 import type { EngineInterface, Register, RenderSurface, RenderViewport, ToolGroupCall } from 'claude-code'
 
-import { reflow } from './tables'
+import { reflow, width } from './tables'
 
 /** Screens with fewer columns than this are narrow. */
 const NARROW = 100
+/** Claude Code draws a reply's code block this far from the left edge. */
+const CODE_INDENT = 2
+/** The widest a tab can be. */
+const TAB = ' '.repeat(8)
 const SHOWN_FAILURES = 3
 /** Lines kept from the end of an error, where the cause usually is. */
 const TAIL = 3
@@ -20,6 +24,20 @@ export const register: Register = on => {
     const text = reflow(e.props.text, columns)
 
     return text === e.props.text ? next(e) : next({ ...e, props: { ...e.props, text } })
+  })
+
+  on('ui.render', { component: 'CodeBlock' }, ($, e, next) => {
+    const columns = narrowColumns(e)
+    // An open block has no source yet, and one that fits is not cut.
+    if (columns === undefined || !e.props.isClosed) return next(e)
+
+    const room = columns - CODE_INDENT
+    const source = e.props.source.replaceAll('\t', TAB)
+    if (source.split('\n').every(line => width(line) <= room)) return next(e)
+
+    const { Code } = $.ui.resolve(e)
+
+    return <Code source={e.props.source} language={e.props.language} wrap="wrap" />
   })
 
   // Runs of tool calls that the user opened with the button.

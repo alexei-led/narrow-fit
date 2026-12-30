@@ -114,7 +114,8 @@ function visible(cell: string): string {
     .replace(/`([^`]*)`|\*\*|(?<!\w)__|__(?!\w)/g, '$1')
 }
 
-function width(text: string): number {
+/** Terminal columns that a text takes. */
+export function width(text: string): number {
   let total = 0
   for (const char of text) total += WIDE.test(char) ? 2 : 1
 
