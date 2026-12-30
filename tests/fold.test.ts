@@ -15,7 +15,7 @@ const call = (over: object = {}) => ({
 
 const group = (calls = [call()], viewport: object = PHONE, surface = 'terminal') =>
   ({
-    plugin: 'narrow-quiet',
+    plugin: 'narrow-fit',
     component: 'ToolGroup',
     requestId: 'collapsed-1',
     surface,
