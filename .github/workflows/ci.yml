@@ -21,6 +21,6 @@ jobs:
         with:
           persist-credentials: false
       - run: npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
-      - run: claude plugin validate .claude-plugin/plugin.json
-      - run: claude plugin validate .claude-plugin/marketplace.json
+      - run: claude plugin validate --strict .claude-plugin/plugin.json
+      - run: claude plugin validate --strict .claude-plugin/marketplace.json
       - run: claude plugin test .

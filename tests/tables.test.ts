@@ -45,6 +45,28 @@ test('columns that cannot fit become a list, one block for each row', () => {
   )
 })
 
+test('a cell without a label cannot turn into other markdown', () => {
+  const text = table(['', 'Before', 'After'], ['# of calls', words(80), ''], ['> 100', 'x', 'y'])
+
+  expect(reflow(text, 45)).toBe(
+    `\n• # of calls\n**Before:** ${words(80)}\n**After:**\n\n• > 100\n**Before:** x\n**After:** y\n`,
+  )
+})
+
+test('underscores in inline code count towards the width', () => {
+  const text = table(['File', 'Test'], ['`src/__init__.py`', '`tests/unit/__init__.py`'])
+
+  expect(reflow(text, 45)).toContain('**File:** `src/__init__.py`')
+})
+
+test('a table in a list item keeps its indentation', () => {
+  const wide = table(['k', 'v'], ['keep', words(80)]).replaceAll(/^/gm, '   ')
+
+  expect(reflow(`1. Step\n\n${wide}\n\n   - sub`, 45)).toBe(
+    `1. Step\n\n\n   **k:** keep\n   **v:** ${words(80)}\n\n\n   - sub`,
+  )
+})
+
 test('wide characters take two columns', () => {
   // 34 columns are left for two words at 45: 18 wide characters are 36.
   expect(reflow(table(['a', 'b'], ['x', '漢'.repeat(18)]), 45)).toContain('**b:** 漢')
@@ -59,6 +81,7 @@ test('what is not a table it can read stays as written', () => {
   for (const text of [
     `\`\`\`md\n${wide}\n\`\`\``,
     `~~~~\n~~~\n${wide}\n~~~~`,
+    `- \`\`\`md\n${wide.replaceAll(/^/gm, '  ')}\n  \`\`\``,
     wide.replaceAll(/^/gm, '    '),
     wide.replaceAll(/^/gm, '> '),
     '| only | a header |\n|---|---|',

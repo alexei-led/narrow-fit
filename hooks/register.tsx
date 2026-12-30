@@ -22,22 +22,57 @@ export const register: Register = on => {
     return text === e.props.text ? next(e) : next({ ...e, props: { ...e.props, text } })
   })
 
+  // Groups the user opened with the button, and groups Claude Code drew folded.
+  const opened = new Set<string>()
+  const drawnFolded = new Set<string>()
+
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
-    if (narrowColumns(e) === undefined || !e.props.isExpanded) return next(e)
+    const id = e.requestId
+    // Without `verbose` a group starts folded, and a click opens it: then
+    // `isExpanded` is the user's choice. With `verbose` it is always true.
+    if (!e.props.isExpanded) drawnFolded.add(id)
+    if (narrowColumns(e) === undefined || drawnFolded.has(id)) return next(e)
+
+    const { Box, Button, Text } = $.ui.resolve(e)
+    // Claude Code does not report a click on a line that a mod folded.
+    const toggle = (label: string) => (
+      <Button
+        key="fold"
+        plain
+        dimColor
+        label={label}
+        onPress={() => {
+          if (!opened.delete(id)) opened.add(id)
+          $.ui.invalidate('ui.render')
+        }}
+      />
+    )
+
+    if (opened.has(id)) {
+      return (
+        <Box flexDirection="column">
+          <Box marginTop={1}>{toggle('  ▾ fold')}</Box>
+          {await next(e)}
+        </Box>
+      )
+    }
 
     const failed = e.props.calls.filter(call => call.isErrored || call.isInterrupted)
     // An error that cannot be shown under the folded line keeps the group open.
     if (failed.some(call => typeof call.output !== 'string')) return next(e)
 
     const folded = await next({ ...e, props: { ...e.props, isExpanded: false } })
-    if (failed.length === 0) return folded
-
-    const { Box, Text } = $.ui.resolve(e)
     const hidden = failed.length - SHOWN_FAILURES
 
     return (
       <Box flexDirection="column">
-        {folded}
+        <Box>
+          <Box flexShrink={1}>{folded}</Box>
+          {/* The folded line starts with an empty row. */}
+          <Box marginTop={1} flexShrink={0}>
+            {toggle(' ▸ show')}
+          </Box>
+        </Box>
         {failed.slice(-SHOWN_FAILURES).map(call => (
           <Box flexDirection="column" paddingLeft={2}>
             <Text color="error" wrap="truncate-end">
@@ -48,7 +83,7 @@ export const register: Register = on => {
             </Box>
           </Box>
         ))}
-        {hidden > 0 && <Text dimColor>{`  +${hidden} more failed (ctrl+o)`}</Text>}
+        {hidden > 0 && <Text dimColor>{`  +${hidden} more failed`}</Text>}
       </Box>
     )
   })
@@ -57,9 +92,8 @@ export const register: Register = on => {
 /**
  * The width of a narrow screen, or `undefined` to leave the drawing alone.
  *
- * Fullscreen terminal only. There ctrl+o draws each call without a group, so
- * what is folded stays one key away; on the main screen ctrl+o draws the same
- * group, and folding it would hide the output for good. The main screen also
+ * Fullscreen terminal only. The main screen reports no clicks, and its ctrl+o
+ * draws the same group, so a fold there would hide the output for good. It also
  * writes a wide table as a list by itself.
  */
 function narrowColumns(e: { surface: RenderSurface; viewport?: RenderViewport }): number | undefined {

@@ -10,7 +10,8 @@ const MARGIN = 4
 
 const ROW = /^ {0,3}\|/
 const DELIMITER = /^ {0,3}\|( *:?-+:? *\|)* *(:?-+:? *)?$/
-const FENCE = /^\s*(`{3,}|~{3,})/
+// Also on a list marker. Text with a backtick after the marks is inline code.
+const FENCE = /^\s*(?:(?:[-*+]|\d+[.)])\s+)*(`{3,}(?!.*`)|~{3,})/
 const WIDE = /[\u1100-\u115f\u2e80-\u9fff\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]|\p{Emoji_Presentation}/u
 
 /**
@@ -38,7 +39,9 @@ export function reflow(text: string, columns: number): string {
 
       const list = asList(lines.slice(i, end), columns)
       if (list !== undefined) {
-        out.push('', list, '')
+        // Inside a list item the lines keep its indentation.
+        const indent = /^ */.exec(line)![0]
+        out.push('', list.replace(/^(?=.)/gm, indent), '')
         i = end - 1
         continue
       }
@@ -64,8 +67,10 @@ function asList(table: string[], columns: number): string | undefined {
   return body
     .map(row =>
       labels
-        .map((label, c) => (label ? `**${label}:** ${row[c] ?? ''}` : (row[c] ?? '')).trimEnd())
-        .filter(line => line !== '')
+        .map((label, c) => [label, row[c] ?? ''] as const)
+        .filter(([label, cell]) => label !== '' || cell !== '')
+        // A bare cell could start a heading or a quote.
+        .map(([label, cell]) => (label ? `**${label}:** ${cell}`.trimEnd() : `• ${cell}`))
         .join('\n'),
     )
     .join('\n\n')
@@ -105,7 +110,7 @@ function isCut(rows: string[][], count: number, columns: number): boolean {
 function visible(cell: string): string {
   return cell
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\*\*|__|`/g, '')
+    .replace(/`([^`]*)`|\*\*|__/g, '$1')
 }
 
 function width(text: string): number {

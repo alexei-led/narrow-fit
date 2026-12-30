@@ -13,14 +13,14 @@ const call = (over: object = {}) => ({
   ...over,
 })
 
-const group = (calls = [call()], viewport: object = PHONE, surface = 'terminal') =>
+const group = (calls = [call()], viewport: object = PHONE, surface = 'terminal', isExpanded = true) =>
   ({
     plugin: 'narrow-fit',
     component: 'ToolGroup',
     requestId: 'collapsed-1',
     surface,
     viewport,
-    props: { calls, isActive: false, isExpanded: true },
+    props: { calls, isActive: false, isExpanded },
   }) as never
 
 type Engine = Parameters<TestBody>[1]
@@ -48,6 +48,25 @@ test('folds a group on a narrow fullscreen terminal', async ($, on) => {
   engine(on)
   expect(await texts($, group())).toEqual(['folded'])
   expect(await texts($, group([call()], { ...PHONE, columns: 99 }))).toEqual(['folded'])
+})
+
+test('the button opens a folded group and folds it again', async ($, on) => {
+  engine(on)
+  const ui = await $.ui.mount(group())
+  const shown = async () => (await ui.find({ type: 'Text' }))?.text
+
+  await ui.press({ key: 'fold' })
+  expect(await shown()).toBe('open')
+  await ui.press({ key: 'fold' })
+  expect(await shown()).toBe('folded')
+  await ui.unmount()
+})
+
+test('a group the user opened in Claude Code itself stays open', async ($, on) => {
+  engine(on)
+  // Without `verbose`: drawn folded first, then open after a click.
+  expect(await texts($, group([call()], PHONE, 'terminal', false))).toEqual(['folded'])
+  expect(await texts($, group())).toEqual(['open'])
 })
 
 test('leaves every other screen alone', async ($, on) => {
@@ -90,7 +109,7 @@ test('an interrupted call is listed, and only the last three failures', async ($
   const shown = await texts($, group(calls))
 
   expect(shown.filter(text => text.startsWith('✗'))).toEqual(['✗ Bash c2', '✗ Bash c3', '✗ Bash c4'])
-  expect(shown.at(-1)).toBe('  +1 more failed (ctrl+o)')
+  expect(shown.at(-1)).toBe('  +1 more failed')
 })
 
 test('an error of an unknown shape keeps the group open', async ($, on) => {
