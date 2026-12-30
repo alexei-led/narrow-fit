@@ -37,7 +37,10 @@ export const register: Register = on => {
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
     if (narrowColumns(e) === undefined || !e.props.isExpanded) return next(e)
     // Without `verbose` a group is open only because the user clicked it.
-    isVerbose ??= readVerbose($)
+    isVerbose ??= readVerbose($).catch(error => {
+      isVerbose = undefined
+      throw error
+    })
     if (!(await isVerbose)) return next(e)
 
     const id = e.requestId
