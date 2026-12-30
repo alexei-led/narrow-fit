@@ -1,0 +1,14 @@
+{
+  "name": "narrow-quiet",
+  "displayName": "narrow-quiet",
+  "version": "0.1.0",
+  "description": "Readable Claude Code on a phone: folds tool output on narrow terminals",
+  "author": {
+    "name": "Alexei Ledenev",
+    "url": "https://github.com/alexei-led"
+  },
+  "license": "MIT",
+  "engines": {
+    "claude-code": ">=2.1.358"
+  }
+}
