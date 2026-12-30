@@ -64,6 +64,8 @@ claude plugin test .                # behaviour tests
 claude --plugin-dir .               # try the checkout in one session
 ```
 
+To scan each commit in this clone for secrets, install [gitleaks](https://github.com/gitleaks/gitleaks) and run `git config --local core.hooksPath scripts/git-hooks`.
+
 To release: set the version in `.claude-plugin/plugin.json`, give the `Unreleased` section of the changelog that version, merge, then push the tag `vX.Y.Z`. The release workflow runs the checks, publishes the GitHub release and moves the `stable` branch, which the marketplace installs from.
 
 ## License

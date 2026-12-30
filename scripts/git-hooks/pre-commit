@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuses a commit that holds a secret.
+command -v gitleaks >/dev/null || {
+	echo "pre-commit: gitleaks is missing. Install it: brew install gitleaks" >&2
+	exit 1
+}
+exec gitleaks git --staged --redact --no-banner --log-level warn .
